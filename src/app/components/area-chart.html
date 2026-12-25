@@ -1,0 +1,90 @@
+<div class="flex gap-3" aria-hidden="true">
+  <div class="relative h-60 w-10 shrink-0 text-right text-sm text-muted">
+    @for (v of lines(); track v) {
+      <span class="absolute right-0 translate-y-1/2" [style.bottom]="`${(v / top()) * 100}%`">
+        {{ v >= 1000 ? `$${v / 1000}k` : `$${v}` }}
+      </span>
+    }
+  </div>
+  <div class="min-w-0 flex-1 pr-3">
+    <div class="relative h-60 touch-pan-y" (pointermove)="point($event)" (pointerleave)="at.set(null)">
+      @for (v of lines(); track v) {
+        <div class="absolute inset-x-0 border-t border-line" [style.bottom]="`${(v / top()) * 100}%`"></div>
+      }
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        class="absolute inset-0 h-full w-full overflow-visible"
+        fill="none"
+      >
+        <path [attr.d]="`${path(now())}L100,100L0,100Z`" fill="var(--chart-1)" opacity="0.13" />
+        <path
+          [attr.d]="path(before())"
+          stroke="var(--past)"
+          stroke-width="2"
+          stroke-dasharray="5 5"
+          vector-effect="non-scaling-stroke"
+        />
+        <path
+          [attr.d]="path(now())"
+          stroke="var(--chart-1)"
+          stroke-width="3"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+      @if (hover(); as h) {
+        <div class="absolute inset-y-0 border-l border-muted" [style.left]="`${h.x}%`"></div>
+        <div
+          class="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-surface bg-chart-1"
+          [style.left]="`${h.x}%`"
+          [style.top]="`${h.y}%`"
+        ></div>
+        <div
+          class="pointer-events-none absolute top-0 z-1 rounded-lg bg-ink px-3 py-2 text-sm whitespace-nowrap text-canvas"
+          [class]="h.x > 50 ? '-translate-x-full -ml-3' : 'ml-3'"
+          [style.left]="`${h.x}%`"
+        >
+          <strong class="block">{{ h.tick }}: {{ format()(h.now) }}</strong>
+          Before: {{ format()(h.before) }}
+        </div>
+      }
+    </div>
+    <div class="relative mt-3 h-5 text-sm text-muted">
+      @for (t of ticks(); track $index; let i = $index) {
+        @if (i % every() === 0) {
+          <span class="absolute -translate-x-1/2 whitespace-nowrap" [style.left]="`${x(i)}%`">{{ t }}</span>
+        }
+      }
+    </div>
+  </div>
+</div>
+<figcaption class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+  <span class="flex items-center gap-2">
+    <span class="h-3 w-3 rounded-sm bg-chart-1"></span>
+    This period
+  </span>
+  <span class="flex items-center gap-2">
+    <span class="h-3 w-3 rounded-sm bg-past"></span>
+    The period before
+  </span>
+</figcaption>
+<table class="sr-only">
+  <caption>{{ caption() }}</caption>
+  <thead>
+    <tr>
+      <th scope="col">When</th>
+      <th scope="col">This period</th>
+      <th scope="col">Before</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (t of ticks(); track t; let i = $index) {
+      <tr>
+        <th scope="row">{{ t }}</th>
+        <td>{{ format()(now()[i]) }}</td>
+        <td>{{ format()(before()[i]) }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

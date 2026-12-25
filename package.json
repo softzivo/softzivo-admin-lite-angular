@@ -1,0 +1,39 @@
+{
+  "name": "softzivo-admin-lite-angular",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": "^22.22.0 || ^24.13.1 || >=26.0.0"
+  },
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@fontsource-variable/hanken-grotesk": "^5.2.0",
+    "@lucide/angular": "^1.96.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10",
+    "@tailwindcss/postcss": "^4.1.12",
+    "angular-eslint": "^22",
+    "eslint": "^10.16.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8"
+  }
+}

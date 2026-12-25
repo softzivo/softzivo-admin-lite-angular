@@ -1,0 +1,68 @@
+<app-page-title
+  [heading]="`Order ${order().id}`"
+  [intro]="`Placed on ${formatDate(order().placed)}, ${order().items} items`"
+>
+  <div class="flex items-center gap-3">
+    <app-status [value]="order().status" />
+    @if (invoice(); as bill) {
+      <a appButton variant="quiet" [routerLink]="`/invoices/${bill.id}`">Open invoice</a>
+    }
+  </div>
+</app-page-title>
+<div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-5">
+  <app-panel heading="What to send">
+    <ul class="divide-y divide-line">
+      @for (item of orderLines(order()); track item.product.sku) {
+        <li class="flex items-center gap-4 py-3">
+          <app-part-art [kind]="item.product.kind" class="h-14 w-14 shrink-0 rounded-lg" />
+          <span class="leading-tight font-semibold">
+            {{ item.product.name }}
+            <span class="block text-sm font-normal text-muted">{{ item.product.sku }}</span>
+          </span>
+          <span class="ml-auto tabular-nums">{{ formatMoney(item.amount) }}</span>
+        </li>
+      }
+    </ul>
+    <p class="flex justify-between border-t border-line pt-4 text-lg font-bold">
+      Total
+      <span class="tabular-nums">{{ formatMoney(order().total) }}</span>
+    </p>
+  </app-panel>
+  <div class="grid content-start gap-4 xl:gap-5">
+    <app-panel heading="Progress">
+      <ol class="grid gap-4">
+        @for (s of steps; track s; let i = $index) {
+          <li class="flex items-center gap-3" [class]="i < done() ? 'font-semibold' : 'text-muted'">
+            <span
+              class="grid h-7 w-7 place-items-center rounded-full"
+              [class]="i < done() ? 'bg-brand text-on-brand' : 'border-2 border-line'"
+            >
+              @if (i < done()) {
+                <svg lucideCheck aria-hidden="true" class="h-4 w-4" />
+              }
+            </span>
+            {{ s }}
+            <span class="sr-only">{{ i < done() ? ', done' : ', not yet' }}</span>
+          </li>
+        }
+      </ol>
+    </app-panel>
+    <app-panel heading="Customer">
+      <p class="flex items-center gap-3 leading-tight font-semibold">
+        <app-avatar [name]="customer().name" />
+        <span>
+          {{ customer().name }}
+          <span class="block text-sm font-normal text-muted">{{ customer().contact }}</span>
+        </span>
+      </p>
+      <p class="mt-4 flex items-center gap-3 text-muted">
+        <svg lucideMapPin aria-hidden="true" class="h-5 w-5" />
+        {{ customer().city }}, {{ customer().country }}
+      </p>
+      <p class="mt-2 flex items-center gap-3 text-muted">
+        <svg lucideMail aria-hidden="true" class="h-5 w-5" />
+        {{ customer().email }}
+      </p>
+    </app-panel>
+  </div>
+</div>

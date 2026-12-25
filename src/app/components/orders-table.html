@@ -1,0 +1,88 @@
+<div class="flex flex-wrap items-center gap-3 p-4">
+  <input
+    #box
+    type="search"
+    aria-label="Search orders"
+    placeholder="Order, customer or city"
+    [value]="query()"
+    (input)="query.set(box.value); page.set(1)"
+    class="min-h-10 w-full rounded-md border border-line bg-canvas px-3 placeholder:text-muted sm:w-72"
+  />
+  <div role="group" aria-label="Filter by status" class="flex flex-wrap gap-1">
+    @for (f of filters; track f) {
+      <button
+        type="button"
+        [attr.aria-pressed]="status() === f"
+        (click)="status.set(f); page.set(1)"
+        class="min-h-10 rounded-md px-3 font-semibold text-muted hover:bg-sunken aria-pressed:bg-brand-soft aria-pressed:text-brand-strong"
+      >
+        {{ f }}
+      </button>
+    }
+  </div>
+</div>
+@if (rows().length === 0) {
+  <div class="border-t border-line px-4 py-14 text-center">
+    <p class="font-semibold">No orders match these filters</p>
+    <button appButton variant="quiet" class="mt-4" (click)="clear()">Clear filters</button>
+  </div>
+} @else {
+  <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Orders">
+    <table class="w-full min-w-2xl text-left">
+      <thead>
+        <tr class="border-y border-line">
+          @for (c of columns; track c.key) {
+            <th
+              scope="col"
+              [attr.aria-sort]="sort().key === c.key ? (sort().down ? 'descending' : 'ascending') : undefined"
+              class="px-4 py-1"
+              [class]="c.right ? 'text-right' : ''"
+            >
+              <button type="button" (click)="sortBy(c.key)" class="min-h-9 font-semibold text-muted hover:text-ink">
+                {{ c.label }}
+                <span aria-hidden="true" class="ml-1 inline-block w-3">
+                  {{ sort().key === c.key ? (sort().down ? '↓' : '↑') : '' }}
+                </span>
+              </button>
+            </th>
+          }
+          <th scope="col" class="px-4 py-1 font-semibold text-muted">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line">
+        @for (o of rows(); track o.id) {
+          <tr class="hover:bg-canvas">
+            <th scope="row" class="px-4 py-3 font-semibold tabular-nums">
+              <a [routerLink]="`/orders/${o.id}`" class="text-brand underline-offset-4 hover:underline">
+                {{ o.id }}
+              </a>
+            </th>
+            <td class="px-4 py-3">
+              <span class="flex items-center gap-3 leading-tight font-semibold">
+                <app-avatar [name]="o.customer" />
+                <span>
+                  {{ o.customer }}
+                  <span class="block text-sm font-normal text-muted">{{ o.city }}</span>
+                </span>
+              </span>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">{{ formatDate(o.placed) }}</td>
+            <td class="px-4 py-3 pr-9 text-right tabular-nums">{{ formatMoney(o.total) }}</td>
+            <td class="px-4 py-3"><app-status [value]="o.status" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+<div class="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4">
+  <p aria-live="polite" class="text-muted">
+    {{
+      matches().length === 0 ? '0 orders' : `${start() + 1}–${start() + rows().length} of ${matches().length} orders`
+    }}
+  </p>
+  <div class="flex gap-2">
+    <button appButton variant="quiet" [disabled]="page() === 1" (click)="page.set(page() - 1)">Previous</button>
+    <button appButton variant="quiet" [disabled]="page() === pages()" (click)="page.set(page() + 1)">Next</button>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<app-panel
+  class="lg:col-span-2"
+  [heading]="`${formatWholeMoney(sum(sales))} sold in 12 months`"
+  [note]="`${best} was the best month`"
+>
+  <app-area-chart
+    caption="Sales per month"
+    [ticks]="ticks"
+    [now]="sales"
+    [before]="salesBefore"
+    [format]="formatWholeMoney"
+  />
+</app-panel>
+<div class="grid content-start gap-4 xl:gap-5">
+  <app-panel heading="Orders per month" [note]="`${sum(orders).toLocaleString('en-US')} in total`">
+    <app-columns [ticks]="ticks" [values]="orders" />
+  </app-panel>
+  <app-panel heading="What sold last week">
+    <app-donut [parts]="categorySales" total="$23.5k" [format]="formatWholeMoney" />
+  </app-panel>
+</div>
+<div class="flex flex-col gap-4 xl:gap-5">
+  <app-panel [heading]="`${byCountry[0].name} buys the most`" note="Eight biggest customers, by country">
+    <app-bar-list [rows]="byCountry" [format]="formatWholeMoney" />
+  </app-panel>
+  <app-panel class="flex-1" heading="In short">
+    <ul class="grid list-disc gap-3 pl-5 text-lg marker:text-brand">
+      <li>Sales grew {{ growth }}% against the year before.</li>
+      <li>An average order is worth {{ formatWholeMoney(sum(sales) / sum(orders)) }}.</li>
+      <li>Drivetrain parts are {{ drivetrain }}% of last week’s sales.</li>
+    </ul>
+  </app-panel>
+</div>

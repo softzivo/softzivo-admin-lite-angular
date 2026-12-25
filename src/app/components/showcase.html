@@ -1,0 +1,94 @@
+<app-panel heading="Buttons">
+  <div class="flex flex-wrap gap-3">
+    <button appButton>Save changes</button>
+    <button appButton variant="quiet">
+      <svg lucideUpload aria-hidden="true" class="h-5 w-5" />
+      Upload list
+    </button>
+    <button appButton variant="danger">
+      <svg lucideTrash2 aria-hidden="true" class="h-5 w-5" />
+      Delete order
+    </button>
+    <button appButton disabled>Not ready</button>
+  </div>
+</app-panel>
+<app-panel heading="Labels and people">
+  <div class="flex flex-wrap items-center gap-3">
+    @for (l of labels; track l.tone) {
+      <app-badge [tone]="l.tone">{{ l.text }}</app-badge>
+    }
+    <span class="flex -space-x-2 *:border-2 *:border-surface">
+      @for (n of ['Mina Aldous', 'Jana Petersen', 'Bram Visser']; track n) {
+        <app-avatar [name]="n" />
+      }
+    </span>
+  </div>
+</app-panel>
+<app-panel heading="Form fields">
+  <div class="grid gap-5 sm:grid-cols-2">
+    <app-field for="demo-name" label="Part name"><input appControl value="Chain, 11-speed" /></app-field>
+    <app-field for="demo-shelf" label="Shelf">
+      <select appControl>
+        <option>A, drivetrain</option>
+        <option>B, brakes</option>
+      </select>
+    </app-field>
+    <app-field for="demo-price" label="Price" hint="Without tax">
+      <input appControl inputmode="decimal" />
+    </app-field>
+    <app-field for="demo-amount" label="Amount" error="Enter a whole number, 1 or more.">
+      <input appControl value="0" />
+    </app-field>
+  </div>
+</app-panel>
+<app-panel heading="Messages">
+  <ul class="grid gap-3">
+    @for (item of notes; track item.text) {
+      <li class="flex gap-3 rounded-lg px-4 py-3 font-medium" [class]="item.tone">
+        <svg [lucideIcon]="item.icon" aria-hidden="true" class="mt-px h-5 w-5 shrink-0" />
+        {{ item.text }}
+      </li>
+    }
+  </ul>
+</app-panel>
+<app-panel heading="Dialog and notice">
+  <p class="mb-4 text-muted">A dialog asks before something is lost. A notice says that something worked.</p>
+  <div class="flex flex-wrap gap-3">
+    <button appButton variant="quiet" (click)="asking.set(true)">Open dialog</button>
+    <button appButton variant="quiet" (click)="toast.set('Price list saved')">Show notice</button>
+  </div>
+  <app-dialog [(open)]="asking" heading="Delete order W-2481?">
+    <ng-container ngProjectAs="[actions]">
+      <button appButton variant="quiet" (click)="asking.set(false)">Keep it</button>
+      <button appButton variant="danger" (click)="asking.set(false); toast.set('Order deleted')">Delete order</button>
+    </ng-container>
+    The customer is not told. You can’t bring the order back.
+  </app-dialog>
+  <app-toast [(message)]="toast" />
+</app-panel>
+<app-panel heading="Choices and progress">
+  <app-segments
+    label="Size"
+    [options]="[
+      { value: 's', label: 'Small' },
+      { value: 'm', label: 'Medium' },
+      { value: 'l', label: 'Large' },
+    ]"
+    [(value)]="size"
+  />
+  <div class="mt-6 grid gap-4">
+    <app-meter [value]="72" [max]="100" />
+    <app-meter [value]="38" [max]="100" tone="warn" />
+    <app-meter [value]="9" [max]="100" tone="bad" />
+  </div>
+</app-panel>
+<app-panel heading="Tabs" class="lg:col-span-2">
+  <app-tabs
+    label="Part details"
+    [tabs]="[
+      { title: 'Details', content: 'Fits 11-speed cassettes. 116 links, with a quick link in the box.' },
+      { title: 'Suppliers', content: 'Two suppliers. The faster one delivers in three days.' },
+      { title: 'History', content: 'The price last changed in January, from $22.90 to $24.50.' },
+    ]"
+  />
+</app-panel>

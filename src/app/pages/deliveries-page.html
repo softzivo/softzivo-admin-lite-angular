@@ -1,0 +1,56 @@
+<app-page-title heading="Deliveries" intro="March 2026" />
+<div class="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] xl:gap-5">
+  <section aria-label="Calendar" class="overflow-hidden rounded-2xl bg-surface">
+    <div aria-hidden="true" class="grid grid-cols-7 border-b border-line text-center text-sm font-semibold text-muted">
+      @for (d of weekdays; track d) {
+        <span class="py-2.5">{{ d }}</span>
+      }
+    </div>
+    <ol class="-mr-px -mb-px grid grid-cols-7">
+      @for (day of cells; track day) {
+        @let inMonth = day >= 1 && day <= 31;
+        <li
+          [attr.aria-hidden]="!inMonth"
+          class="min-h-16 min-w-0 border-r border-b border-line p-1.5 sm:min-h-26"
+          [class]="inMonth ? '' : 'bg-canvas/60'"
+        >
+          @if (inMonth) {
+            <span
+              class="grid h-7 w-7 place-items-center rounded-full text-sm"
+              [class]="day === TODAY ? 'bg-brand font-bold text-on-brand' : 'text-muted'"
+            >
+              {{ day }}
+            </span>
+            @for (d of deliveries.filter(d => d.day === day); track d.route) {
+              <span
+                [title]="`${d.route}, ${d.stops} stops`"
+                class="mt-1 block truncate rounded px-1.5 py-0.5 text-sm font-semibold"
+                [class]="day < TODAY ? 'bg-sunken text-muted' : 'bg-brand-soft text-brand-strong'"
+              >
+                {{ d.route }}
+              </span>
+            }
+          }
+        </li>
+      }
+    </ol>
+  </section>
+  <app-panel heading="Next vans">
+    <ul class="grid gap-5">
+      @for (d of next; track d.day + d.route) {
+        <li class="flex items-center gap-3">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-strong">
+            <svg lucideTruck aria-hidden="true" class="h-5 w-5" />
+          </span>
+          <span class="leading-tight font-semibold">
+            {{ d.route }}
+            <span class="block text-sm font-normal text-muted">
+              {{ d.day === TODAY ? 'Today' : `Mar ${d.day}` }}, {{ d.stops }}
+              {{ d.stops === 1 ? 'stop' : 'stops' }}
+            </span>
+          </span>
+        </li>
+      }
+    </ul>
+  </app-panel>
+</div>

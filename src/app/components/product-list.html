@@ -1,0 +1,69 @@
+<div class="mb-5 flex flex-wrap items-center gap-3">
+  <input
+    #box
+    type="search"
+    aria-label="Search parts"
+    placeholder="Name or part number"
+    [value]="query()"
+    (input)="query.set(box.value)"
+    class="min-h-10 w-full rounded-lg border border-line bg-surface px-3 placeholder:text-muted sm:w-64"
+  />
+  <app-segments label="Category" [options]="categories()" [(value)]="category" />
+  <div role="group" aria-label="View" class="ml-auto flex gap-1">
+    @for (v of views; track v.value) {
+      <button
+        type="button"
+        [attr.aria-label]="`Show as ${v.value}`"
+        [attr.aria-pressed]="view() === v.value"
+        (click)="view.set(v.value)"
+        class="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-sunken aria-pressed:bg-brand-soft aria-pressed:text-brand-strong"
+      >
+        <svg [lucideIcon]="v.icon" aria-hidden="true" class="h-5 w-5" />
+      </button>
+    }
+  </div>
+</div>
+<p role="status" class="sr-only">{{ rows().length }} parts</p>
+@if (rows().length === 0) {
+  <div class="rounded-2xl bg-surface px-4 py-14 text-center">
+    <p class="font-semibold">No parts match</p>
+    <button appButton variant="quiet" class="mt-4" (click)="query.set(''); category.set('All')">Show all parts</button>
+  </div>
+}
+@if (view() === 'cards') {
+  <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-5">
+    @for (p of rows(); track p.sku) {
+      <li class="flex flex-col overflow-hidden rounded-2xl bg-surface">
+        <app-part-art [kind]="p.kind" class="h-36 w-full" />
+        <div class="flex flex-1 flex-col p-4">
+          <p class="leading-tight font-semibold">{{ p.name }}</p>
+          <p class="mt-0.5 text-sm text-muted">{{ p.sku }}</p>
+          <p class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-lg font-bold tabular-nums">
+            {{ formatMoney(p.price) }}
+            <app-status [value]="stockLevel(p)" />
+          </p>
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <ul class="divide-y divide-line rounded-2xl bg-surface px-4">
+    @for (p of rows(); track p.sku) {
+      <li class="flex items-center gap-4 py-3">
+        <app-part-art [kind]="p.kind" class="h-12 w-12 shrink-0 rounded-lg" />
+        <span class="min-w-0 flex-1 leading-tight font-semibold">
+          {{ p.name }}
+          <span class="block text-sm font-normal text-muted">{{ p.sku }}</span>
+        </span>
+        <span class="hidden w-40 text-sm text-muted sm:block">
+          {{ p.left }} of {{ p.usual }}
+          <span class="mt-1.5 block">
+            <app-meter [value]="p.left" [max]="p.usual" [tone]="stockLevel(p) === 'In stock' ? 'brand' : 'bad'" />
+          </span>
+        </span>
+        <span class="w-20 text-center"><app-status [value]="stockLevel(p)" /></span>
+        <span class="w-18 text-right font-semibold tabular-nums">{{ formatMoney(p.price) }}</span>
+      </li>
+    }
+  </ul>
+}

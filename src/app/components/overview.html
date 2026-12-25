@@ -1,0 +1,110 @@
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">Good morning, Mina</h1>
+    <p class="mt-1 text-muted">
+      Thursday, March 12. {{ late }} orders are late and {{ lowStock.length }} parts are running low.
+    </p>
+  </div>
+  <app-segments label="Period" [options]="choices" [(value)]="key" />
+</header>
+<div class="grid gap-4 xl:gap-5">
+  <dl class="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-5">
+    @for (f of figures(); track f.label) {
+      <div class="rounded-2xl bg-surface p-4 sm:p-5">
+        <dt class="flex flex-wrap items-center gap-x-2 text-muted">
+          {{ f.label }}
+          <app-change [now]="f.now" [before]="f.before" [lessIsGood]="f.lessIsGood" />
+        </dt>
+        <dd
+          class="mt-1 flex items-end justify-between gap-2 text-2xl leading-tight font-bold tracking-tight tabular-nums sm:text-[1.75rem]"
+        >
+          {{ f.value }}
+          <span class="hidden sm:block">
+            <app-sparkline [values]="f.line" [color]="f.lessIsGood ? 'var(--chart-3)' : 'var(--chart-1)'" />
+          </span>
+        </dd>
+      </div>
+    }
+  </dl>
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-5">
+    <app-panel [heading]="`${formatWholeMoney(sales())} sold ${p().title}`" [note]="comparison()">
+      <app-area-chart
+        caption="Sales"
+        [ticks]="p().ticks"
+        [now]="p().sales"
+        [before]="p().salesBefore"
+        [format]="formatWholeMoney"
+      />
+    </app-panel>
+    <app-panel heading="Sales by category" note="Last 7 days">
+      <app-donut [parts]="categorySales" total="$23.5k" [format]="formatWholeMoney" />
+    </app-panel>
+  </div>
+  <app-panel heading="Latest orders">
+    <a action routerLink="/orders" [class]="link">All orders</a>
+    <ul class="divide-y divide-line">
+      @for (o of orders.slice(0, 5); track o.id) {
+        <li
+          class="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 hover:bg-canvas sm:grid-cols-[minmax(0,2fr)_1fr_1fr_6rem_7rem] sm:px-2"
+        >
+          <span class="flex items-center gap-3">
+            <app-avatar [name]="o.customer" />
+            <span class="leading-tight font-semibold">
+              <a [routerLink]="`/orders/${o.id}`" class="after:absolute after:inset-0">{{ o.customer }}</a>
+              <span class="block text-sm font-normal text-muted">{{ o.city }}</span>
+            </span>
+          </span>
+          <span class="hidden text-muted tabular-nums sm:block">{{ o.id }}</span>
+          <span class="hidden text-muted sm:block">{{ formatDate(o.placed) }}</span>
+          <span class="order-last sm:order-none"><app-status [value]="o.status" /></span>
+          <span class="text-right font-semibold tabular-nums">{{ formatMoney(o.total) }}</span>
+        </li>
+      }
+    </ul>
+  </app-panel>
+  <div class="grid gap-4 lg:grid-cols-3 xl:gap-5">
+    <app-panel heading="Running low">
+      <a action routerLink="/products" [class]="link">All parts</a>
+      <ul class="grid gap-5">
+        @for (s of lowStock; track s.sku) {
+          <li>
+            <div class="mb-2 flex justify-between gap-3">
+              <span>{{ s.name }}</span>
+              <span class="font-semibold whitespace-nowrap tabular-nums">{{ s.left }} of {{ s.usual }}</span>
+            </div>
+            <app-meter [value]="s.left" [max]="s.usual" [tone]="s.left < s.usual / 10 ? 'bad' : 'warn'" />
+          </li>
+        }
+      </ul>
+    </app-panel>
+    <app-panel heading="Best customers" note="Last 12 months">
+      <ul class="grid gap-4">
+        @for (c of best; track c.name) {
+          <li class="flex items-center gap-3">
+            <app-avatar [name]="c.name" />
+            <span class="leading-tight font-semibold">
+              {{ c.name }}
+              <span class="block text-sm font-normal text-muted">{{ c.orders }} orders</span>
+            </span>
+            <span class="ml-auto font-semibold tabular-nums">{{ formatWholeMoney(c.spent) }}</span>
+          </li>
+        }
+      </ul>
+    </app-panel>
+    <app-panel heading="Activity">
+      <ul class="grid gap-4">
+        @for (a of activity; track a.text) {
+          <li class="flex items-center gap-3">
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg" [class]="activityLook[a.kind].style">
+              <svg [lucideIcon]="activityLook[a.kind].icon" aria-hidden="true" class="h-5 w-5" />
+            </span>
+            <span class="leading-tight">
+              {{ a.text }}
+              <span class="block text-sm text-muted">{{ a.when }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </app-panel>
+  </div>
+</div>

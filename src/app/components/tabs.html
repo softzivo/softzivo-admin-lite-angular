@@ -1,0 +1,26 @@
+<div
+  #list
+  role="tablist"
+  [attr.aria-label]="label()"
+  (keydown.arrowRight)="move(1)"
+  (keydown.arrowLeft)="move(-1)"
+  class="flex gap-6 border-b border-line"
+>
+  @for (t of tabs(); track t.title; let i = $index) {
+    <button
+      type="button"
+      role="tab"
+      [id]="`${id}-tab-${i}`"
+      [attr.aria-selected]="i === at()"
+      [attr.aria-controls]="`${id}-panel`"
+      [attr.tabindex]="i === at() ? 0 : -1"
+      (click)="at.set(i)"
+      class="-mb-px min-h-10 border-b-2 border-transparent font-semibold text-muted hover:text-ink aria-selected:border-brand aria-selected:text-ink"
+    >
+      {{ t.title }}
+    </button>
+  }
+</div>
+<div role="tabpanel" [id]="`${id}-panel`" [attr.aria-labelledby]="`${id}-tab-${at()}`" class="pt-4">
+  {{ tabs()[at()].content }}
+</div>

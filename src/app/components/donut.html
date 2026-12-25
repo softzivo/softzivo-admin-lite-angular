@@ -1,0 +1,26 @@
+<svg viewBox="0 0 150 150" aria-hidden="true" class="mx-auto w-40">
+  @for (p of parts(); track p.name; let i = $index) {
+    <circle
+      cx="75"
+      cy="75"
+      r="56"
+      fill="none"
+      [attr.stroke]="colors[i % colors.length]"
+      stroke-width="19"
+      [attr.stroke-dasharray]="`${((p.value / whole()) * round - 2.5).toFixed(2)} ${round.toFixed(2)}`"
+      [attr.stroke-dashoffset]="(-starts()[i] * round).toFixed(2)"
+      transform="rotate(-90 75 75)"
+    />
+  }
+  <text x="75" y="75" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">{{ total() }}</text>
+  <text x="75" y="92" text-anchor="middle" font-size="13" fill="var(--muted)">total</text>
+</svg>
+<ul class="grid gap-2">
+  @for (p of parts(); track p.name; let i = $index) {
+    <li class="flex items-center gap-2.5">
+      <span class="h-3 w-3 rounded-sm" [style.background]="colors[i % colors.length]"></span>
+      {{ p.name }}
+      <span class="ml-auto font-semibold tabular-nums">{{ format()(p.value) }}</span>
+    </li>
+  }
+</ul>

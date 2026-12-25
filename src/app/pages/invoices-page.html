@@ -1,0 +1,36 @@
+<app-page-title heading="Invoices" [intro]="`${formatMoney(total('Open') + total('Overdue'))} is still to be paid`" />
+<dl class="mb-5 grid grid-cols-3 gap-3 sm:gap-5">
+  @for (s of statuses; track s) {
+    <div class="rounded-2xl bg-surface p-4 sm:p-5">
+      <dt><app-status [value]="s" /></dt>
+      <dd class="mt-2 text-lg font-bold tracking-tight tabular-nums sm:text-2xl">{{ formatMoney(total(s)) }}</dd>
+    </div>
+  }
+</dl>
+<div class="overflow-x-auto rounded-2xl bg-surface p-2" tabindex="0" role="region" aria-label="Invoices">
+  <table class="w-full min-w-xl text-left">
+    <thead class="text-muted">
+      <tr>
+        @for (h of ['Invoice', 'Customer', 'Due', 'Status']; track h) {
+          <th scope="col" class="px-3 py-2.5 font-semibold">{{ h }}</th>
+        }
+        <th scope="col" class="px-3 py-2.5 text-right font-semibold">Amount</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line border-t border-line">
+      @for (i of invoices; track i.id) {
+        <tr class="hover:bg-canvas">
+          <th scope="row" class="px-3 py-3">
+            <a [routerLink]="`/invoices/${i.id}`" class="font-semibold text-brand underline-offset-4 hover:underline">
+              {{ i.id }}
+            </a>
+          </th>
+          <td class="px-3 py-3">{{ i.order.customer }}</td>
+          <td class="px-3 py-3 whitespace-nowrap">{{ formatDate(i.due) }}</td>
+          <td class="px-3 py-3"><app-status [value]="i.status" /></td>
+          <td class="px-3 py-3 text-right tabular-nums">{{ formatMoney(i.order.total) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

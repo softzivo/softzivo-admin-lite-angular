@@ -1,0 +1,13 @@
+<ul class="flex h-72 items-stretch gap-1.5 sm:gap-3">
+  @for (v of values(); track ticks()[i]; let i = $index) {
+    <li class="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5 text-sm">
+      <span class="hidden text-muted tabular-nums sm:block">{{ v }}</span>
+      <span
+        aria-hidden="true"
+        class="w-full max-w-10 rounded-t-md bg-chart-4"
+        [style.height]="`${(v / max()) * 78}%`"
+      ></span>
+      <span class="text-muted">{{ ticks()[i] }}</span>
+    </li>
+  }
+</ul>

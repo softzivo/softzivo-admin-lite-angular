@@ -1,0 +1,39 @@
+<app-page-title heading="Customers" intro="Numbers are for the last 12 months" />
+<ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-5">
+  @for (c of rows; track c.name) {
+    <li class="rounded-2xl bg-surface p-5">
+      <p class="flex items-center gap-3 text-lg leading-tight font-semibold">
+        <app-avatar [name]="c.name" />
+        <span>
+          {{ c.name }}
+          <span class="block text-base font-normal text-muted">{{ c.city }}, {{ c.country }}</span>
+        </span>
+      </p>
+      <dl class="mt-5 grid grid-cols-3 gap-3">
+        @for (
+          pair of [
+            ['Bought', formatWholeMoney(c.spent)],
+            ['Orders', c.orders],
+            ['Since', c.since],
+          ];
+          track pair[0]
+        ) {
+          <div>
+            <dt class="text-sm text-muted">{{ pair[0] }}</dt>
+            <dd class="text-lg font-bold tabular-nums">{{ pair[1] }}</dd>
+          </div>
+        }
+      </dl>
+      <p class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+        {{ c.contact }}
+        <a
+          [href]="`mailto:${c.email}`"
+          class="inline-flex min-h-8 items-center gap-2 font-semibold text-brand hover:underline"
+        >
+          <svg lucideMail aria-hidden="true" class="h-4 w-4" />
+          Write
+        </a>
+      </p>
+    </li>
+  }
+</ul>
